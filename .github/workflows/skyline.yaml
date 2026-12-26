@@ -82,3 +82,11 @@ jobs:
           else
             echo "No changes to commit. Exiting."
           fi
+
+      - name: Notify Discord
+        if: always()
+        uses: davidsneighbour/.github/actions/discord-notify@main
+        with:
+          webhook-url: ${{ secrets.DISCORD_MONITORING_WEBHOOK_URL }}
+          status: ${{ job.status }}
+          message: Skyline stats for ${{ env.PERIOD || 'unknown period' }}
