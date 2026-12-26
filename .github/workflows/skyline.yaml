@@ -43,7 +43,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          year="$(date --date="$(date +%Y-%m-02) -1 month" +%Y)"
+          previous_month="$(date --date="$(date +%Y-%m-02) -1 month" +%Y-%m-%d)"
+          year="$(date --date="${previous_month}" +%Y)"
+          period="$(LC_ALL=C date --date="${previous_month}" "+%B %Y")"
           filename="assets/gh-stl/davidsneighbour-${year}-github-skyline.stl"
           repo_owner="$(gh repo view --json owner --jq '.owner.login')"
 
@@ -56,7 +58,7 @@ jobs:
 
           {
             echo "FILENAME=${filename}"
-            echo "YEAR=${year}"
+            echo "PERIOD=${period}"
             echo "REPO_OWNER=${repo_owner}"
           } >> "${GITHUB_ENV}"
 
@@ -75,7 +77,7 @@ jobs:
 
           if [[ -n "$(git status --porcelain)" ]]; then
             git add "${FILENAME}"
-            git commit -m "chore(assets): update skyline stats for ${YEAR}"
+            git commit -m "chore(assets): update skyline stats for ${PERIOD}"
             git push
           else
             echo "No changes to commit. Exiting."
