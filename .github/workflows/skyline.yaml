@@ -20,6 +20,9 @@ jobs:
     permissions:
       contents: write  # To push changes to the repository
 
+    outputs:
+      period: ${{ steps.skyline.outputs.period }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -38,6 +41,7 @@ jobs:
           gh extension install github/gh-skyline
 
       - name: Calculate year and generate skyline
+        id: skyline
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -46,6 +50,8 @@ jobs:
           previous_month="$(date --date="$(date +%Y-%m-02) -1 month" +%Y-%m-%d)"
           year="$(date --date="${previous_month}" +%Y)"
           period="$(LC_ALL=C date --date="${previous_month}" "+%B %Y")"
+          echo "period=${period}" >> "${GITHUB_OUTPUT}"
+
           filename="assets/gh-stl/davidsneighbour-${year}-github-skyline.stl"
           repo_owner="$(gh repo view --json owner --jq '.owner.login')"
 
@@ -83,10 +89,17 @@ jobs:
             echo "No changes to commit. Exiting."
           fi
 
-      - name: Notify Discord
-        if: always()
+  notify:
+    name: Notify Discord
+    needs: generate-skyline
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+
+    steps:
+      - name: Send notification
         uses: davidsneighbour/.github/actions/discord-notify@main
         with:
           webhook-url: ${{ secrets.DISCORD_MONITORING_WEBHOOK_URL }}
-          status: ${{ job.status }}
-          message: Skyline stats for ${{ env.PERIOD || 'unknown period' }}
+          status: ${{ needs.generate-skyline.result }}
+          message: Skyline stats for ${{ needs.generate-skyline.outputs.period || 'unknown period' }}
