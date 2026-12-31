@@ -98,7 +98,7 @@ jobs:
 
     steps:
       - name: Send notification
-        uses: davidsneighbour/.github/actions/discord-notify@main
+        uses: davidsneighbour/.github/actions/discord-notify@2b91e07efe1a90cb44189d99855485345ca91c5d # main
         with:
           webhook-url: ${{ secrets.DISCORD_MONITORING_WEBHOOK_URL }}
           status: ${{ needs.generate-skyline.result }}
